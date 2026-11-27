@@ -26,6 +26,19 @@ Aquí encontrarás todas las utilidades que enseño en mi canal de YouTube para 
 
 ---
 
+## 🌐 Instaladores y hosts (antes repositorios aparte)
+
+| Carpeta | Descripción | Enlace |
+| :--- | :--- | :---: |
+| **allinone** | 📦 All in One PS3. | [Ir a la carpeta](./allinone) |
+| **henauto493** | ⚡ HEN automático para el firmware 4.93. | [Ir a la carpeta](./henauto493) |
+| **henauto492** | ⚡ HEN automático para el firmware 4.92. | [Ir a la carpeta](./henauto492) |
+| **videohostv2** | 🌐 VIDEOHOST V2. | [Ir a la carpeta](./videohostv2) |
+
+> **videostore** y **videohost** siguen en sus propios repositorios: [videostore](https://github.com/Videogamesscz/videostore) · [videohost](https://github.com/Videogamesscz/videohost)
+
+---
+
 ## 🎮 Lista de ports
 
 | Herramienta | Descripción | Enlace |

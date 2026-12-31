@@ -4,6 +4,9 @@ Port **en desarrollo** de *Super Mario Sunshine* para PlayStation 3, hecho a par
 
 Aquí tienes el **código fuente**. No incluye el juego ni ningún archivo de Nintendo.
 
+[![Ver el vídeo en YouTube](https://img.youtube.com/vi/G3qbGQYdMS0/0.jpg)](https://www.youtube.com/watch?v=G3qbGQYdMS0)
+> 🎥 **[Haz clic aquí para ver el vídeo](https://www.youtube.com/watch?v=G3qbGQYdMS0)**
+
 ## 📺 Visita el canal
 👉 **[VIDEOGAMES SCZ](https://www.youtube.com/@Videogamesscz)**
 

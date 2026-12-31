@@ -1,0 +1,27 @@
+#ifndef PS3SHIM_CV
+#define PS3SHIM_CV
+#include <mutex>
+namespace std {
+enum cv_status { no_timeout, timeout };
+/* LV2 binds a condition variable to one mutex at creation: created lazily on first wait. */
+class condition_variable { public:
+	condition_variable() : c_(0), init_(false) {}
+	~condition_variable() { if (init_) ps3_cond_destroy(c_); }
+	void notify_one() { if (init_) ps3_cond_signal(c_); }
+	void notify_all() { if (init_) ps3_cond_broadcast(c_); }
+	void wait(unique_lock<mutex>& l) { bind(l); ps3_cond_wait(c_, 0); }
+	template <class P> void wait(unique_lock<mutex>& l, P pred) { while (!pred()) wait(l); }
+	template <class R, class Pe> cv_status wait_for(unique_lock<mutex>& l, const chrono::duration<R, Pe>& d) {
+		bind(l); u64 us = chrono::duration_cast<chrono::microseconds>(d).count(); if (!us) us = 1;
+		return ps3_cond_wait(c_, us) == 0 ? no_timeout : timeout; }
+	template <class R, class Pe, class P> bool wait_for(unique_lock<mutex>& l, const chrono::duration<R, Pe>& d, P pred) {
+		while (!pred()) { if (wait_for(l, d) == timeout) return pred(); } return true; }
+	template <class C, class D, class P> bool wait_until(unique_lock<mutex>& l, const chrono::time_point<C, D>& t, P pred) {
+		while (!pred()) { typename C::time_point n = C::now(); if (t <= n) return pred(); if (wait_for(l, t - n) == timeout) return pred(); } return true; }
+	template <class C, class D> cv_status wait_until(unique_lock<mutex>& l, const chrono::time_point<C, D>& t) {
+		typename C::time_point n = C::now(); return wait_for(l, t > n ? t - n : chrono::microseconds(1)); }
+private:
+	void bind(unique_lock<mutex>& l) { if (!init_) { c_ = ps3_cond_create(l.mutex()->native_handle()); init_ = true; } }
+	uint32_t c_; bool init_; condition_variable(const condition_variable&); };
+}
+#endif

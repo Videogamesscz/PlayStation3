@@ -1,0 +1,29 @@
+#ifndef PS3SHIM_THREAD
+#define PS3SHIM_THREAD
+#include "ps3_compat.h"
+#include <chrono>
+#include <stdlib.h>
+namespace std {
+namespace ps3_detail { struct fn_base { virtual ~fn_base() {} virtual void run() = 0; };
+	template <class F> struct fn_impl : fn_base { F f; fn_impl(const F& x) : f(x) {} void run() { f(); } };
+	inline void* tramp(void* p) { fn_base* b = (fn_base*)p; b->run(); delete b; return 0; } }
+class thread { public:
+	class id { public: id() : v_(0) {} explicit id(uint64_t v) : v_(v) {} bool operator==(const id& o) const { return v_ == o.v_; } bool operator!=(const id& o) const { return v_ != o.v_; } uint64_t v_; };
+	thread() : joinable_(false), t_(0) {}
+	template <class F> explicit thread(F f) : joinable_(true), t_(0) {
+		pthread_attr_t a; pthread_attr_init(&a); a.stacksize = 0x100000; pthread_create(&t_, &a, ps3_detail::tramp, new ps3_detail::fn_impl<F>(f)); }
+	template <class F, class A1> thread(F f, A1 a1) : joinable_(true), t_(0) { struct B { F f; A1 a; void operator()() { f(a); } } b = { f, a1 }; pthread_attr_t at; pthread_attr_init(&at); pthread_create(&t_, &at, ps3_detail::tramp, new ps3_detail::fn_impl<B>(b)); }
+	bool joinable() const { return joinable_; } void join() { if (joinable_) { pthread_join(t_, 0); joinable_ = false; } }
+	void detach() { if (joinable_) { pthread_detach(t_); joinable_ = false; } }
+	~thread() { }
+	id get_id() const { return id(t_); }
+	static unsigned hardware_concurrency() { return 2; }
+private: bool joinable_; pthread_t t_; thread(const thread&); };
+namespace this_thread {
+	inline void yield() { ps3_thread_yield(); }
+	template <class R, class P> void sleep_for(const chrono::duration<R, P>& d) { ps3_usleep_raw((u32)chrono::duration_cast<chrono::microseconds>(d).count()); }
+	template <class C, class D> void sleep_until(const chrono::time_point<C, D>& t) { sleep_for(t - C::now()); }
+	inline thread::id get_id() { return thread::id(pthread_self()); }
+}
+}
+#endif

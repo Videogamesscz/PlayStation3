@@ -1,0 +1,93 @@
+#include <JSystem/JDrama/JDRVideo.hpp>
+#include <JSystem/JDrama/JDRRenderMode.hpp>
+#include <dolphin/vi.h>
+#include <dolphin/os.h>
+#include <dolphin/types.h>
+
+using namespace JDrama;
+
+#ifdef TARGET_PC
+extern "C" s32 port_vi_frame_wait(s32 due, u16 frames);
+#endif
+
+void InitRenderModeVIParams(GXRenderModeObj* obj)
+{
+	obj->viTVmode  = (VITVMode)-1;
+	obj->fbWidth   = 0;
+	obj->efbHeight = 0;
+	obj->xfbHeight = 0;
+	obj->viXOrigin = 0;
+	obj->viYOrigin = 0;
+	obj->viWidth   = 0;
+	obj->viHeight  = 0;
+	obj->xFBmode   = (VIXFBMode)-1;
+}
+
+TVideo::TVideo()
+{
+	mCurFrameBuffer   = nullptr;
+	mNextFrameBuffer  = nullptr;
+	mLastRetraceTime  = OSGetTick();
+	mNextRetraceIndex = VIGetRetraceCount() + 1;
+
+	InitRenderModeVIParams(&mNextRenderMode);
+
+	mCurRenderMode = mNextRenderMode;
+}
+
+void TVideo::setNextXFB(const void* fb) { mNextFrameBuffer = fb; }
+
+void TVideo::waitForRetrace(u16 param_1)
+{
+	while (mNextRetraceIndex - (int)VIGetRetraceCount() > 1)
+		VIWaitForRetrace();
+
+	if (!IsEqualRenderModeVIParams(mCurRenderMode, mNextRenderMode)) {
+		VIConfigure(&mNextRenderMode);
+		if (mCurRenderMode.viTVmode != mNextRenderMode.viTVmode) {
+			VISetBlack(1);
+			mCurFrameBuffer = 0;
+			VIFlush();
+#ifdef VERSION_GMSP01
+			for (int i = 0; i < 5; ++i)
+				VIWaitForRetrace();
+#else
+			VIWaitForRetrace();
+#endif
+			s32 uVar11 = mCurRenderMode.viTVmode & 3;
+			if (((uVar11 == 2) && ((mNextRenderMode.viTVmode & 3) != 2))
+			    || ((uVar11 != 2 && ((mNextRenderMode.viTVmode & 3) == 2)))) {
+
+#ifdef VERSION_GMSP01
+				for (int i = 0; i < 55; ++i)
+					VIWaitForRetrace();
+#else
+				for (int i = 0; i < 60; ++i)
+					VIWaitForRetrace();
+#endif
+			}
+		}
+	}
+
+	if (mCurFrameBuffer != mNextFrameBuffer) {
+		if (mNextFrameBuffer != nullptr) {
+			VISetNextFrameBuffer((void*)mNextFrameBuffer);
+			VISetBlack(0);
+		} else {
+			VISetBlack(1);
+		}
+	}
+
+	mCurRenderMode  = mNextRenderMode;
+	mCurFrameBuffer = mNextFrameBuffer;
+	VIFlush();
+#ifdef TARGET_PC
+	// Port: a late frame does not wait for one more retrace (platform/vi).
+	mNextRetraceIndex = port_vi_frame_wait(mNextRetraceIndex, param_1);
+	mLastRetraceTime  = OSGetTick();
+#else
+	VIWaitForRetrace();
+	mLastRetraceTime  = OSGetTick();
+	mNextRetraceIndex = param_1 + VIGetRetraceCount();
+#endif
+}

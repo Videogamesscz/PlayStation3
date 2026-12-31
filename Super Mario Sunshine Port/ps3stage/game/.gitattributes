@@ -1,0 +1,14 @@
+# Auto detect text files and perform LF normalization
+# (eol=lf: keep LF on every system, so the LF decomp-patches apply after a Windows clone)
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.py   text
+
+# Enforce platform-specific encodings
+*.bat  text eol=crlf
+*.sh   text eol=lf
+*.sha1 text eol=lf
+
+# decomp-toolkit writes files with LF
+config/**/*.txt  text eol=lf

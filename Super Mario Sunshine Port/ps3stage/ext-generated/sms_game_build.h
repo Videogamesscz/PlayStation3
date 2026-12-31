@@ -1,0 +1,2 @@
+#define SMS_GAME_BUILD "ec68860d28b9"
+#define SMS_GAME_VERSION "2026.11.01"

@@ -1,0 +1,4 @@
+_Znwm __sms_game_new
+_Znam __sms_game_new_array
+_ZdlPv __sms_game_delete
+_ZdaPv __sms_game_delete_array

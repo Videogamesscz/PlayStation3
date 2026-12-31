@@ -43,7 +43,7 @@ Aquí encontrarás todas las utilidades que enseño en mi canal de YouTube para 
 
 | Herramienta | Descripción | Enlace |
 | :--- | :--- | :---: |
-| **Super Mario Sunshine** | 📦 Port del juego Super Mario Sunshine decomp para PS3. | [Ir a la carpeta](./VideoInstaller%20All%20in%20One) |
+| **Super Mario Sunshine** | 📦 Port del juego Super Mario Sunshine decomp para PS3. | [Ir a la carpeta](./Super%20Mario%20Sunshine%20Port) |
 ---
 
 ## 🚀 ¿Cómo descargar?

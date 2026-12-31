@@ -30,7 +30,6 @@ Se usa **ps3toolchain / PSL1GHT**. Los scripts de `ps3` (`build.py`, `link.sh`, 
 
 ## 🙏 Créditos
 - [sms-pc-port](https://github.com/chasem-dev/sms-pc-port) (MIT, ver `LICENSE.sms-pc-port`) y su [decompilación](https://github.com/chasem-dev/sms-english), basada en [doldecomp/sms](https://github.com/doldecomp/sms).
-- Renderizador RSX tomado de [Pikmin-PS3-Port](https://github.com/MattyKen619/Pikmin-PS3-Port) (CC0).
 - [PSL1GHT](https://github.com/ps3dev/PSL1GHT).
 
 ## ⚠️ Aviso legal
